@@ -279,6 +279,18 @@ int main(void)
     _ok(true, "should not accept infinity");
   }
 
+  {
+    picojson::value v;
+    std::string err = picojson::parse(v, std::string("[1e400]"));
+    _ok(!err.empty(), "should report out-of-range positive number as a parse error");
+    err = picojson::parse(v, std::string("[-1e999]"));
+    _ok(!err.empty(), "should report out-of-range negative number as a parse error");
+    err = picojson::parse(v, std::string("[1.7976931348623157e308]"));
+    _ok(err.empty(), "should accept the largest finite double");
+    err = picojson::parse(v, std::string("[1e-400]"));
+    _ok(err.empty(), "should keep parsing underflowing literal as zero");
+  }
+
   try {
     picojson::value v(123.);
     _ok(! v.is<bool>(), "is<wrong_type>() should return false");
